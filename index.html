@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="pl" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 08 Master – Money, Shopping & Advertising</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Animacja obrotu fiszki */
+        .perspective { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1); }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+        /* Płynne paski przewijania */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 flex flex-col">
+
+    <!-- Nagłówek aplikacji -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-indigo-500/20">
+                    08
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg leading-tight">Unit 08 Master</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Passive • Causative • Money & Advertising</p>
+                </div>
+            </div>
+
+            <!-- Pasek ogólnego postępu i kontrolki -->
+            <div class="flex items-center gap-3 sm:gap-4">
+                <div class="hidden md:flex flex-col items-end">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Opanowane słówka: <strong id="header-vocab-count" class="text-indigo-600 dark:text-indigo-400">0/0</strong></span>
+                    <div class="w-36 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden mt-1">
+                        <div id="header-vocab-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <button onclick="resetAllProgress()" title="Wyzeruj zapisany postęp" class="p-2.5 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition text-xs font-medium border border-slate-200 dark:border-slate-800">
+                    Reset
+                </button>
+
+                <button id="theme-toggle" aria-label="Przełącz motyw" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                    <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Nawigacja główna -->
+        <nav class="max-w-6xl mx-auto px-4 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="switchTab('theory')" id="tab-btn-theory" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-indigo-600 text-white shadow-sm">
+                <span>📘</span> Baza Wiedzy (Teoria)
+            </button>
+            <button onclick="switchTab('vocab')" id="tab-btn-vocab" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span>🗂️</span> Fiszki & Słownictwo
+            </button>
+            <button onclick="switchTab('tests')" id="tab-btn-tests" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span>🎯</span> Testy (3 × 30 pytań)
+            </button>
+            <button onclick="switchTab('verbs')" id="tab-btn-verbs" class="nav-tab px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <span>⚡</span> Ściąga: Czasowniki V3
+            </button>
+        </nav>
+    </header>
+
+    <!-- Komunikat powiadomień (zamiast alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+        <div class="bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-slate-700 text-sm font-medium flex items-center gap-2.5">
+            <span id="toast-icon">✅</span>
+            <span id="toast-msg">Komunikat</span>
+        </div>
+    </div>
+
+    <!-- Główna zawartość -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+        <!-- ========================================================= -->
+        <!-- SEKCJA 1: BAZA WIEDZY (TEORIA)                            -->
+        <!-- ========================================================= -->
+        <section id="section-theory" class="space-y-6">
+            <!-- Podzakładki teorii -->
+            <div class="flex flex-wrap gap-2 bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <button onclick="switchTheorySub('passive')" id="sub-btn-passive" class="theory-sub-btn px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                    1. Strona bierna (The Passive)
+                </button>
+                <button onclick="switchTheorySub('causative')" id="sub-btn-causative" class="theory-sub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    2. Have / Get Something Done
+                </button>
+                <button onclick="switchTheorySub('vocab-grammar')" id="sub-btn-vocab-grammar" class="theory-sub-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    3. Słownictwo, przyimki i Linking Words
+                </button>
+            </div>
+
+            <!-- 1.1 TEORIA: STRONA BIERNA -->
+            <div id="theory-passive" class="theory-panel space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Strona bierna (The Passive) – jak to działa?</h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-4">
+                        Strony biernej używasz wtedy, gdy <strong>ważniejsza jest sama czynność lub jej obiekt</strong> niż to, kto ją wykonał (albo wykonawca jest nieznany, oczywisty lub nieistotny). Dopełnienie ze zdania czynnego staje się podmiotem zdania biernego.
+                    </p>
+                    <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider font-bold text-indigo-600 dark:text-indigo-400">Złoty wzór strony biernej</span>
+                            <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">Podmiot + odpowiednia forma <span class="text-indigo-600 dark:text-indigo-400 underline">TO BE</span> + <span class="text-emerald-600 dark:text-emerald-400">V3 (Past Participle)</span></p>
+                        </div>
+                        <div class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700">
+                            V3 = końcówka <strong>-ed</strong> (regularne) lub <strong>3. kolumna</strong> (nieregularne)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela wszystkich czasów -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="font-bold text-lg">Tabela czasów w stronie biernej (przykłady z działu 08)</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-700">
+                                    <th class="p-3.5 font-semibold">Czas / Konstrukcja</th>
+                                    <th class="p-3.5 font-semibold">Schemat bierny</th>
+                                    <th class="p-3.5 font-semibold">Strona czynna (Active)</th>
+                                    <th class="p-3.5 font-semibold">Strona bierna (Passive)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Simple</td>
+                                    <td class="p-3.5 font-mono text-xs">am / is / are + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">People make shoes in Portugal.</td>
+                                    <td class="p-3.5 font-medium">Shoes <strong>are made</strong> in Portugal.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Continuous</td>
+                                    <td class="p-3.5 font-mono text-xs">am / is / are + being + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">We are cooking your steak right now.</td>
+                                    <td class="p-3.5 font-medium">Your steak <strong>is being cooked</strong> right now.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Past Simple</td>
+                                    <td class="p-3.5 font-mono text-xs">was / were + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">TV showed the first commercials.</td>
+                                    <td class="p-3.5 font-medium">The first commercials <strong>were shown</strong> on TV.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Past Continuous</td>
+                                    <td class="p-3.5 font-mono text-xs">was / were + being + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">They were interviewing the actors.</td>
+                                    <td class="p-3.5 font-medium">The actors <strong>were being interviewed</strong>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Perfect</td>
+                                    <td class="p-3.5 font-mono text-xs">have / has + been + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">We have ordered the book for you.</td>
+                                    <td class="p-3.5 font-medium">The book <strong>has been ordered</strong> for you.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Future Simple (will)</td>
+                                    <td class="p-3.5 font-mono text-xs">will + be + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">They will create ten new jobs.</td>
+                                    <td class="p-3.5 font-medium">Ten new jobs <strong>will be created</strong>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Be going to</td>
+                                    <td class="p-3.5 font-mono text-xs">am/is/are going to + be + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">They are going to slash prices.</td>
+                                    <td class="p-3.5 font-medium">Prices <strong>are going to be slashed</strong>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Modalne (can, should, must)</td>
+                                    <td class="p-3.5 font-mono text-xs">modal + be + V3</td>
+                                    <td class="p-3.5 text-slate-600 dark:text-slate-300">You could exchange these jeans.</td>
+                                    <td class="p-3.5 font-medium">These jeans <strong>could be exchanged</strong>.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pytania, przeczenia i pułapki -->
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg flex items-center gap-2"><span>❓</span> Pytania i przeczenia w Passive</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>Znikają operatory do / does / did!</strong> Ich rolę przejmuje odmienione <code>to be</code> na początku pytania:<br>
+                                <span class="text-slate-500">Active:</span> <em>Do people make shoes here?</em><br>
+                                <span class="text-emerald-600 dark:text-emerald-400 font-medium">Passive: <strong>Are</strong> shoes <strong>made</strong> here?</span>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>W czasach złożonych (Present Perfect, will, can)</strong> na początek wędruje tylko pierwszy operator:<br>
+                                <span class="text-slate-500">Active:</span> <em>Can you do something about this?</em><br>
+                                <span class="text-emerald-600 dark:text-emerald-400 font-medium">Passive: <strong>Can</strong> something <strong>be done</strong> about this?</span>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>Przeczenia:</strong> dodajesz <code>not</code> do pierwszego wyrazu czasownika:<br>
+                                <em>isn't sold, wasn't delivered, haven't been paid, won't be banned.</em>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg flex items-center gap-2"><span>⚠️</span> Najczęstsze pułapki na sprawdzianie</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-600 dark:text-slate-300">
+                            <li class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
+                                <strong>Zmiana liczby (pojedyncza vs mnoga):</strong><br>
+                                <em>We have ordered <strong>the book</strong></em> -> <em>The book <strong>has been</strong> ordered</em> (nie „have”, bo książka jest jedna!).
+                            </li>
+                            <li class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
+                                <strong>Kiedy używamy „by”?</strong><br>
+                                Tylko gdy wykonawca wnosi ważną informację (np. <em>by hackers, by an American hypermarket</em>). Pomijamy <em>by people / by someone / by them</em>.
+                            </li>
+                            <li class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60">
+                                <strong>Czasownik „charge” (obciążyć opłatą):</strong><br>
+                                <em>They asked her to pay £10</em> = <em>She <strong>was charged</strong> £10</em> (bardzo częste w transformacjach!).
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 TEORIA: CAUSATIVE HAVE/GET SOMETHING DONE -->
+            <div id="theory-causative" class="theory-panel hidden space-y-6">
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Konstrukcja <em>have / get something done</em> (Causative)</h2>
+                    <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-4">
+                        Używasz jej, gdy <strong>zlecasz komuś wykonanie usługi</strong> (fryzjer obcina Ci włosy, mechanik naprawia auto, optyk bada wzrok) lub gdy przydarza Ci się coś nieprzyjemnego (np. kradzież portfela). Nie robisz tego sam!
+                    </p>
+                    <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80">
+                        <span class="text-xs uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400">Wzór konstrukcji</span>
+                        <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">
+                            Podmiot + odmienione <span class="text-indigo-600 dark:text-indigo-400">HAVE / GET</span> + <span class="text-amber-600 dark:text-amber-400">obiekt (co?)</span> + <span class="text-emerald-600 dark:text-emerald-400">V3 (Past Participle)</span>
+                        </p>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                            <strong>Uwaga na kolejność!</strong> Najpierw rzecz (<em>my hair, our house, his car</em>), a dopiero na końcu czasownik w III formie (<em>dyed, decorated, serviced</em>).
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+                        <h3 class="font-bold text-lg">Odmiana <em>have / get something done</em> przez czasy</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                    <th class="p-3.5 font-semibold">Czas / Konstrukcja</th>
+                                    <th class="p-3.5 font-semibold">Forma have / get</th>
+                                    <th class="p-3.5 font-semibold">Przykład z podręcznika (Unit 08)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Simple</td>
+                                    <td class="p-3.5 font-mono text-xs">have / has + obj + V3</td>
+                                    <td class="p-3.5">He <strong>has his schedule managed</strong> by his assistant.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Continuous</td>
+                                    <td class="p-3.5 font-mono text-xs">am/is/are having (getting) + obj + V3</td>
+                                    <td class="p-3.5">We <strong>are having our house decorated</strong> this month.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Past Simple</td>
+                                    <td class="p-3.5 font-mono text-xs">had / got + obj + V3</td>
+                                    <td class="p-3.5">I <strong>had my eyes tested</strong> by the optician. / She <strong>had her back massaged</strong>.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Perfect</td>
+                                    <td class="p-3.5 font-mono text-xs">have / has had (got) + obj + V3</td>
+                                    <td class="p-3.5"><strong>Have</strong> you ever <strong>had your hair dyed</strong>?</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Present Perfect Continuous</td>
+                                    <td class="p-3.5 font-mono text-xs">have/has been having (getting) + obj + V3</td>
+                                    <td class="p-3.5">Dad <strong>has been getting his car serviced</strong> at that garage for 20 years.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Be going to / Future</td>
+                                    <td class="p-3.5 font-mono text-xs">going to have / will have + obj + V3</td>
+                                    <td class="p-3.5">I'm <strong>going to have my bike fixed</strong>. / I'll <strong>have my hair dyed</strong> next week.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">Modalne (can, should)</td>
+                                    <td class="p-3.5 font-mono text-xs">can have / get + obj + V3</td>
+                                    <td class="p-3.5">Can we <strong>have our house decorated</strong> this time?</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <h3 class="font-bold text-lg">Różnica między HAVE a GET + jak robić pytania</h3>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm text-slate-600 dark:text-slate-300">
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="font-bold text-slate-900 dark:text-white mb-1">HAVE vs GET</p>
+                            <p>Znaczenie jest takie samo. <strong>Get</strong> jest nieco bardziej potoczne i częściej używa się go w trybie rozkazującym (<em>Get your hair cut!</em>) lub gdy mówimy o czymś pilnym/trudnym do załatwienia. W transformacjach egzaminacyjnych oba są poprawne (chyba że słowo kluczowe wymusza konkretne).</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                            <p class="font-bold text-slate-900 dark:text-white mb-1">Pytania i przeczenia w Causative</p>
+                            <p>Czasownik <code>have</code> zachowuje się tu jak zwykły czasownik czynnościowy (nie operator!), więc w Present Simple i Past Simple używasz <strong>do / does / did</strong>:<br>
+                            • <em><strong>Did</strong> you <strong>have</strong> your car washed?</em> (NIE: <del>Had you your car washed?</del>)<br>
+                            • <em>He <strong>doesn't have</strong> his flat cleaned.</em></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 TEORIA: SŁOWNICTWO, PRZYIMKI I LINKING WORDS -->
+            <div id="theory-vocab-grammar" class="theory-panel hidden space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Linking words -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg text-indigo-600 dark:text-indigo-400">Słowa łącznikowe (Linking Words) – zad. 5</h3>
+                        <ul class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>However, ...</strong> (Jednak / Natomiast) – stoi na początku zdania i <strong>zawsze ma po sobie przecinek</strong>.<br>
+                                <em>However, you may be surprised to learn that...</em>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>Although + podmiot + czasownik</strong> (Chociaż) – łączy dwa zdania składowe.<br>
+                                <em>Although prices are slashed, people don't spend more.</em>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>Despite + rzeczownik / -ing / the fact that</strong> (Pomimo).<br>
+                                <em>Despite the high prices, he bought the watch.</em>
+                            </li>
+                            <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                                <strong>Consequently, ...</strong> (W rezultacie / W konsekwencji) – wyraża skutek.<br>
+                                <em>Consequently, online shopping is growing fast.</em>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Przyimki i stałe zwroty (Remember More) -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <h3 class="font-bold text-lg text-emerald-600 dark:text-emerald-400">Kluczowe przyimki i idiomy (Remember More)</h3>
+                        <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>be careful <strong>with</strong> money</span>
+                                <span class="text-slate-500">ostrożnie wydawać kasę</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>have money <strong>on</strong> you</span>
+                                <span class="text-slate-500">mieć gotówkę przy sobie</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>pay <strong>by</strong> card / pay <strong>in</strong> cash</span>
+                                <span class="text-slate-500">płacić kartą / gotówką</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>be <strong>on</strong> special offer</span>
+                                <span class="text-slate-500">być w promocji</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>be short <strong>of</strong> money</span>
+                                <span class="text-slate-500">mieć mało pieniędzy</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>spend money <strong>like</strong> water</span>
+                                <span class="text-slate-500">szastać pieniędzmi</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>have money <strong>to burn</strong> / be made <strong>of</strong> money</span>
+                                <span class="text-slate-500">mieć kasy jak lodu</span>
+                            </li>
+                            <li class="flex justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60">
+                                <span>be <strong>in the red</strong></span>
+                                <span class="text-slate-500">być na minusie / zadłużonym</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKCJA 2: FISZKI & SŁOWNICTWO                             -->
+        <!-- ========================================================= -->
+        <section id="section-vocab" class="hidden space-y-6">
+            <!-- Kontrolki słownictwa -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setVocabMode('flashcards')" id="vmode-flashcards" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white">
+                        🗂️ Tryb Fiszek
+                    </button>
+                    <button onclick="setVocabMode('typing')" id="vmode-typing" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        ⌨️ Wpisywanie (Pisownia)
+                    </button>
+                    <button onclick="setVocabMode('list')" id="vmode-list" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                        📋 Pełna Lista
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="vocab-category-filter" onchange="filterVocab()" class="px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Wszystkie kategorie (60 słówek)</option>
+                        <option value="money">Pieniądze i bankowość</option>
+                        <option value="ads">Reklama i media</option>
+                        <option value="shopping">Zakupy i obsługa</option>
+                        <option value="verbs">Czasowniki i usługi (8F)</option>
+                    </select>
+
+                    <label class="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 cursor-pointer select-none">
+                        <input type="checkbox" id="vocab-only-unlearned" onchange="filterVocab()" class="rounded text-indigo-600 focus:ring-indigo-500">
+                        Tylko „Do powtórki”
+                    </label>
+                </div>
+            </div>
+
+            <!-- TRYB 1: FISZKI -->
+            <div id="vocab-view-flashcards" class="space-y-5">
+                <div class="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400 px-1">
+                    <span id="fc-counter">Karta 1 z 60</span>
+                    <div class="flex gap-2">
+                        <button onclick="toggleCardDirection()" id="fc-dir-btn" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition">
+                            Kierunek: ANG ➔ PL
+                        </button>
+                        <button onclick="shuffleFlashcards()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300/70 dark:hover:bg-slate-700 transition">
+                            🔀 Przelosuj
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Karta 3D -->
+                <div class="perspective max-w-2xl mx-auto h-72 sm:h-80 cursor-pointer" onclick="flipCard()">
+                    <div id="flashcard-inner" class="preserve-3d relative w-full h-full">
+                        <!-- Przód -->
+                        <div class="backface-hidden absolute inset-0 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-cat-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">Kategoria</span>
+                                <span id="fc-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Do powtórki</span>
+                            </div>
+                            <div class="text-center my-auto space-y-3">
+                                <p id="fc-front-text" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">withdraw cash</p>
+                                <button onclick="event.stopPropagation(); speakCurrentCard()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 text-xs font-semibold hover:bg-indigo-100 dark:hover:bg-indigo-900 transition">
+                                    🔊 Posłuchaj wymowy
+                                </button>
+                            </div>
+                            <p class="text-center text-xs text-slate-400">Kliknij kartę lub naciśnij Spację, aby odwrócić</p>
+                        </div>
+
+                        <!-- Tył -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-indigo-600 dark:bg-indigo-900 text-white rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/15">Tłumaczenie i kontekst</span>
+                                <button onclick="event.stopPropagation(); speakCurrentCard()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold">🔊 Wymowa</button>
+                            </div>
+                            <div class="text-center my-auto space-y-3">
+                                <p id="fc-back-text" class="text-2xl sm:text-3xl font-extrabold">wypłacać gotówkę</p>
+                                <p id="fc-example-text" class="text-sm text-indigo-100 italic max-w-md mx-auto">"Some cashpoint machines charge you for withdrawing cash."</p>
+                            </div>
+                            <p class="text-center text-xs text-indigo-200">Oceń swoją znajomość poniżej</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Przyciski nawigacji i oceny -->
+                <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="prevCard()" class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        ← Poprzednia
+                    </button>
+
+                    <div class="flex gap-2">
+                        <button onclick="markCardLearned(false)" class="px-4 py-3 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-semibold text-sm hover:bg-amber-200 dark:hover:bg-amber-900/60 transition">
+                            🔁 Jeszcze ćwiczę
+                        </button>
+                        <button onclick="markCardLearned(true)" class="px-5 py-3 rounded-2xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-sm transition">
+                            ✅ Umiem to!
+                        </button>
+                    </div>
+
+                    <button onclick="nextCard()" class="px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Następna →
+                    </button>
+                </div>
+            </div>
+
+            <!-- TRYB 2: WPISYWANIE (ACTIVE RECALL) -->
+            <div id="vocab-view-typing" class="hidden max-w-xl mx-auto">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md space-y-5">
+                    <div class="flex justify-between items-center text-xs font-semibold text-slate-500">
+                        <span>Wpisz angielski odpowiednik</span>
+                        <span id="typing-score">Poprawne: 0</span>
+                    </div>
+                    <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 text-center space-y-2">
+                        <span id="typing-cat" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">Kategoria</span>
+                        <h3 id="typing-pl" class="text-2xl font-extrabold text-slate-900 dark:text-white">zdzierstwo, zawyżona cena</h3>
+                        <p id="typing-hint" class="text-xs text-slate-400 font-mono">Podpowiedź: r _ _ - o _ _</p>
+                    </div>
+
+                    <form onsubmit="checkTypingAnswer(event)" class="space-y-3">
+                        <input type="text" id="typing-input" autocomplete="off" placeholder="Wpisz po angielsku..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-base font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex gap-2">
+                            <button type="submit" class="flex-1 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition">
+                                Sprawdź odpowiedź
+                            </button>
+                            <button type="button" onclick="skipTypingWord()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-semibold transition">
+                                Pomiń / Pokaż
+                            </button>
+                        </div>
+                    </form>
+                    <div id="typing-feedback" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+                </div>
+            </div>
+
+            <!-- TRYB 3: PEŁNA LISTA SŁÓWEK -->
+            <div id="vocab-view-list" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800">
+                    <input type="text" id="vocab-search-input" oninput="renderVocabList()" placeholder="Szukaj słówka po angielsku lub polsku..." class="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                <th class="p-3.5 font-semibold">Angielski</th>
+                                <th class="p-3.5 font-semibold">Polski</th>
+                                <th class="p-3.5 font-semibold hidden sm:table-cell">Przykład użycia</th>
+                                <th class="p-3.5 font-semibold text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="vocab-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKCJA 3: TESTY PRZYKŁADOWE (3 x 30 PYTAŃ)                -->
+        <!-- ========================================================= -->
+        <section id="section-tests" class="hidden space-y-6">
+            <!-- Wybór zestawu testowego -->
+            <div class="grid md:grid-cols-3 gap-4">
+                <button onclick="selectTestTopic('passive')" id="test-card-passive" class="test-topic-card text-left p-5 rounded-2xl border-2 border-indigo-600 bg-white dark:bg-slate-900 shadow-sm transition">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 text-xs font-bold">30 pytań</span>
+                        <span id="score-badge-passive" class="text-xs font-semibold text-slate-500">Wynik: 0/30</span>
+                    </div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Test 1: Strona bierna (Passive)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Wszystkie czasy, pytania, przeczenia i transformacje ze słowem kluczowym.</p>
+                </button>
+
+                <button onclick="selectTestTopic('causative')" id="test-card-causative" class="test-topic-card text-left p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 transition">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 text-xs font-bold">30 pytań</span>
+                        <span id="score-badge-causative" class="text-xs font-semibold text-slate-500">Wynik: 0/30</span>
+                    </div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Test 2: Have / Get Something Done</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Usługi, odmiana przez czasy, pytania i transformacje z podręcznika.</p>
+                </button>
+
+                <button onclick="selectTestTopic('vocab_uoe')" id="test-card-vocab_uoe" class="test-topic-card text-left p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-400 transition">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 text-xs font-bold">30 pytań</span>
+                        <span id="score-badge-vocab_uoe" class="text-xs font-semibold text-slate-500">Wynik: 0/30</span>
+                    </div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-white">Test 3: Słownictwo & Use of English</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pieniądze, reklama, przyimki, linking words (However, Despite) i tekst z lukami.</p>
+                </button>
+            </div>
+
+            <!-- Panel sterowania aktywnym testem -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 id="active-test-title" class="font-bold text-lg">Test 1: Strona bierna (The Passive)</h2>
+                    <p id="active-test-stats" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Udzielono odpowiedzi: 0 / 30 • Poprawne: 0</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="toggleWrongOnlyFilter()" id="btn-filter-wrong" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition">
+                        🔁 Powtórz tylko błędne (0)
+                    </button>
+                    <button onclick="shuffleCurrentTest()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        🔀 Przelosuj pytania
+                    </button>
+                    <button onclick="resetCurrentTest()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">
+                        Wyczyść ten test
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pasek postępu testu -->
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="test-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Lista pytań testowych -->
+            <div id="questions-container" class="space-y-4"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SEKCJA 4: ŚCIĄGA - CZASOWNIKI NIEREGULARNE (V3)           -->
+        <!-- ========================================================= -->
+        <section id="section-verbs" class="hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-xl font-bold">Niezbędnik V3 – Czasowniki nieregularne do Unit 08</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Zarówno w stronie biernej, jak i w <em>have/get something done</em> zawsze potrzebujesz <strong>3. formy (Past Participle)</strong>.</p>
+                    </div>
+                    <input type="text" id="verb-search" oninput="renderVerbsTable()" placeholder="Wpisz czasownik (np. sell, ukraść)..." class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+                                <th class="p-3.5 font-semibold">V1 (Bezokolicznik)</th>
+                                <th class="p-3.5 font-semibold">V2 (Past Simple)</th>
+                                <th class="p-3.5 font-semibold text-indigo-600 dark:text-indigo-400">V3 (Do Passive / Have done!)</th>
+                                <th class="p-3.5 font-semibold">Znaczenie</th>
+                            </tr>
+                        </thead>
+                        <tbody id="verbs-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Stopka -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        Unit 08 Master • Powtórka przed sprawdzianem • Zapisywanie postępów w przeglądarce
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. BAZA SŁOWNICTWA Z UNIT 08 (60 KLUCZOWYCH POZYCJI ZE ZDJĘĆ)
+        // =========================================================================
+        const VOCAB_DATA = [
+            // Pieniądze i bankowość
+            { id: 'v1', en: 'debit card', pl: 'karta debetowa', cat: 'money', ex: 'I have no cash, so I need to pay by debit card.' },
+            { id: 'v2', en: 'credit card', pl: 'karta kredytowa', cat: 'money', ex: 'You can pay for the flight by credit card.' },
+            { id: 'v3', en: 'prepaid card', pl: 'karta przedpłacona', cat: 'money', ex: 'I pay for lunch at school with a prepaid card.' },
+            { id: 'v4', en: 'contactless card', pl: 'karta zbliżeniowa', cat: 'money', ex: 'Paying with a contactless card takes two seconds.' },
+            { id: 'v5', en: 'cashpoint / ATM', pl: 'bankomat', cat: 'money', ex: 'Some cashpoint machines charge you for withdrawing cash.' },
+            { id: 'v6', en: 'withdraw cash', pl: 'wypłacać gotówkę', cat: 'money', ex: 'I need to withdraw cash from the ATM.' },
+            { id: 'v7', en: 'take out a loan', pl: 'wziąć pożyczkę / kredyt', cat: 'money', ex: 'Students often take out a loan to go to university.' },
+            { id: 'v8', en: 'exchange rate', pl: 'kurs wymiany walut', cat: 'money', ex: 'Always check the exchange rate before changing money.' },
+            { id: 'v9', en: 'loose change', pl: 'drobne pieniądze (monety)', cat: 'money', ex: 'I use a card so I don’t need to carry loose change.' },
+            { id: 'v10', en: 'broke', pl: 'spłukany, bez grosza', cat: 'money', ex: 'I spent all my pocket money and now I’m broke.' },
+            { id: 'v11', en: 'be in the red', pl: 'być na minusie / zadłużonym', cat: 'money', ex: 'She didn’t go on holiday because she was in the red.' },
+            { id: 'v12', en: 'be made of money', pl: 'śmierdzieć groszem / mieć mnóstwo kasy', cat: 'money', ex: 'I can’t buy a laptop and a phone – I’m not made of money!' },
+            { id: 'v13', en: 'have money to burn', pl: 'mieć kasy jak lodu', cat: 'money', ex: 'Unless you have money to burn, buy a cheaper car.' },
+            { id: 'v14', en: 'spend money like water', pl: 'szastać pieniędzmi', cat: 'money', ex: 'They spend money like water and never save anything.' },
+            { id: 'v15', en: 'be short of money', pl: 'mieć mało pieniędzy', cat: 'money', ex: 'I buy things on special offer because I’m often short of money.' },
+            { id: 'v16', en: 'run out of money', pl: 'nie mieć już pieniędzy (skończyły się)', cat: 'money', ex: 'On holiday I quickly ran out of money.' },
+            { id: 'v17', en: 'afford', pl: 'móc sobie na coś pozwolić (finansowo)', cat: 'money', ex: 'We can’t afford a luxury hotel this year.' },
+            { id: 'v18', en: 'debt', pl: 'dług', cat: 'money', ex: 'She had too many debts to go abroad.' },
+            { id: 'v19', en: 'crowdfunding', pl: 'finansowanie społecznościowe', cat: 'money', ex: 'They raised money for their invention through crowdfunding.' },
+            { id: 'v20', en: 'bank transfer', pl: 'przelew bankowy', cat: 'money', ex: 'You can pay the rent by bank transfer.' },
+
+            // Reklama i media
+            { id: 'v21', en: 'advert / advertisement', pl: 'reklama (ogólnie / w prasie, sieci)', cat: 'ads', ex: 'Have you seen the new advert for dog food?' },
+            { id: 'v22', en: 'commercial', pl: 'reklama w telewizji lub radiu', cat: 'ads', ex: 'The first TV commercials weren’t very sophisticated.' },
+            { id: 'v23', en: 'advertising slogan', pl: 'hasło reklamowe', cat: 'ads', ex: 'The slogan is great – it’s only three words!' },
+            { id: 'v24', en: 'jingle', pl: 'melodyjka reklamowa, dżingiel', cat: 'ads', ex: 'I heard a really catchy jingle on the radio.' },
+            { id: 'v25', en: 'billboard / hoarding', pl: 'billboard, tablica reklamowa', cat: 'ads', ex: 'They put up a huge billboard outside our school.' },
+            { id: 'v26', en: 'pop-up ad', pl: 'wyskakująca reklama na ekranie', cat: 'ads', ex: 'I hate closing pop-up ads while reading articles.' },
+            { id: 'v27', en: 'spam email', pl: 'spam, niechciana wiadomość', cat: 'ads', ex: 'I thought the message was spam so I deleted it.' },
+            { id: 'v28', en: 'brand name', pl: 'marka, nazwa firmowa', cat: 'ads', ex: 'Teenagers often pay more for a famous brand name.' },
+            { id: 'v29', en: 'promote a product', pl: 'promować, reklamować produkt', cat: 'ads', ex: 'Companies use influencers to promote a product.' },
+            { id: 'v30', en: 'bombard sb with sth', pl: 'bombardować kogoś czymś (np. reklamami)', cat: 'ads', ex: 'We are bombarded with ads every single day.' },
+            { id: 'v31', en: 'consumerism', pl: 'konsumpcjonizm', cat: 'ads', ex: 'Black Friday is often criticised for encouraging consumerism.' },
+            { id: 'v32', en: 'aim ads at', pl: 'kierować reklamy do (grupy docelowej)', cat: 'ads', ex: 'Companies often aim smartphone ads at teenagers.' },
+
+            // Zakupy i obsługa klienta
+            { id: 'v33', en: 'bargain', pl: 'okazja cenowa', cat: 'shopping', ex: 'This jacket cost only £10 – it was a real bargain!' },
+            { id: 'v34', en: 'rip-off', pl: 'zdzierstwo, zawyżona cena', cat: 'shopping', ex: 'The restaurant we went to was a total rip-off.' },
+            { id: 'v35', en: 'waste of money', pl: 'strata pieniędzy', cat: 'shopping', ex: 'My new watch broke immediately. It was a waste of money.' },
+            { id: 'v36', en: 'good value for money', pl: 'wart swojej ceny', cat: 'shopping', ex: 'The hotel is cheap and clean – it’s good value for money.' },
+            { id: 'v37', en: 'on special offer', pl: 'w promocji', cat: 'shopping', ex: 'I often buy clothes when they are on special offer.' },
+            { id: 'v38', en: 'slash prices', pl: 'drastycznie obniżać ceny', cat: 'shopping', ex: 'On Black Friday, prices in many shops are slashed.' },
+            { id: 'v39', en: 'purchase', pl: 'zakup / zakupić', cat: 'shopping', ex: 'Shoppers have all their purchases delivered to their door.' },
+            { id: 'v40', en: 'refund', pl: 'zwrot pieniędzy', cat: 'shopping', ex: 'If the T-shirt doesn’t fit, you can ask for a refund.' },
+            { id: 'v41', en: 'receipt', pl: 'paragon, potwierdzenie zakupu', cat: 'shopping', ex: 'Keep your receipt in case you want to return the shoes.' },
+            { id: 'v42', en: 'store credit', pl: 'kredyt sklepowy (zwrot na kartę sklepu)', cat: 'shopping', ex: 'They didn’t give me cash back, only store credit.' },
+            { id: 'v43', en: 'booking reference', pl: 'numer referencyjny rezerwacji', cat: 'shopping', ex: 'Please give me your booking reference to check the order.' },
+            { id: 'v44', en: 'go bargain hunting', pl: 'polować na okazje cenowe', cat: 'shopping', ex: 'On Cyber Monday, millions of people go bargain hunting online.' },
+            { id: 'v45', en: 'two for the price of one', pl: 'dwa w cenie jednego', cat: 'shopping', ex: 'The supermarket is offering shampoos two for the price of one.' },
+            { id: 'v46', en: 'vending machine', pl: 'automat z przekąskami / napojami', cat: 'shopping', ex: 'I bought a bottle of water from the vending machine.' },
+
+            // Czasowniki i usługi (8F)
+            { id: 'v47', en: 'charge', pl: 'pobierać opłatę, obciążać kosztem', cat: 'verbs', ex: 'She was charged ten pounds for the transaction.' },
+            { id: 'v48', en: 'put up', pl: 'rozwiesić, wywiesić (np. plakat)', cat: 'verbs', ex: 'A billboard was put up on the wall outside our school.' },
+            { id: 'v49', en: 'remove', pl: 'usunąć', cat: 'verbs', ex: 'The old posters were removed yesterday.' },
+            { id: 'v50', en: 'repaint', pl: 'przemalować, odmalować', cat: 'verbs', ex: 'We are having our classroom repainted next week.' },
+            { id: 'v51', en: 'install', pl: 'zainstalować', cat: 'verbs', ex: 'A new drinks machine was installed in the corridor.' },
+            { id: 'v52', en: 'permit', pl: 'pozwalać, zezwalać', cat: 'verbs', ex: 'Mobile phones are not permitted during the exam.' },
+            { id: 'v53', en: 'sign a contract', pl: 'podpisać umowę', cat: 'verbs', ex: 'Read all the details before you sign a contract.' },
+            { id: 'v54', en: 'take a decision', pl: 'podjąć decyzję', cat: 'verbs', ex: 'The headmaster took a decision to ban adverts.' },
+            { id: 'v55', en: 'watch out for sth', pl: 'uważać na coś, strzec się czegoś', cat: 'verbs', ex: 'Watch out for hidden fees when shopping online.' },
+            { id: 'v56', en: 'dye sb’s hair', pl: 'ufarbować komuś włosy', cat: 'verbs', ex: 'I think I’ll have my hair dyed next week.' },
+            { id: 'v57', en: 'test sb’s eyes', pl: 'zbadać komuś wzrok', cat: 'verbs', ex: 'I had my eyes tested by the optician.' },
+            { id: 'v58', en: 'service sb’s car', pl: 'serwisować czyjś samochód', cat: 'verbs', ex: 'Dad has been getting his car serviced at that garage.' },
+            { id: 'v59', en: 'manage sb’s account', pl: 'zarządzać czyimś kontem', cat: 'verbs', ex: 'She pays an agency to manage her social media account.' },
+            { id: 'v60', en: 'consequently', pl: 'w rezultacie, w konsekwencji', cat: 'verbs', ex: 'He lost his card; consequently, he couldn’t pay.' }
+        ];
+
+        const CAT_LABELS = {
+            money: 'Pieniądze i bankowość',
+            ads: 'Reklama i media',
+            shopping: 'Zakupy i obsługa',
+            verbs: 'Czasowniki i usługi'
+        };
+
+        // =========================================================================
+        // 2. BAZA PYTAŃ TESTOWYCH (PO 30 PYTAŃ NA KAŻDY Z 3 TEMATÓW = 90 PYTAŃ)
+        // =========================================================================
+        const TESTS_DATA = {
+            passive: [
+                { id: 'p1', type: 'mcq', q: 'A lot of shoes ______ in Portugal every year.', options: ['are made', 'is made', 'are making', 'made'], ans: 'are made', exp: 'Present Simple Passive: "shoes" to liczba mnoga, więc używamy "are" + V3 ("made").' },
+                { id: 'p2', type: 'mcq', q: 'Your steak ______ at this very moment! Please wait a minute.', options: ['is being cooked', 'is cooked', 'has been cooked', 'was being cooked'], ans: 'is being cooked', exp: 'Present Continuous Passive ("at this very moment"): "is being" + V3 ("cooked").' },
+                { id: 'p3', type: 'mcq', q: 'The book ______ for you. You can collect it tomorrow.', options: ['has been ordered', 'have been ordered', 'was ordering', 'is order'], ans: 'has been ordered', exp: 'Present Perfect Passive: "The book" (l.poj.) + "has been" + V3 ("ordered").' },
+                { id: 'p4', type: 'mcq', q: 'Ten new jobs in advertising ______ next year.', options: ['will be created', 'will create', 'are created', 'were created'], ans: 'will be created', exp: 'Future Simple Passive ("next year"): "will be" + V3 ("created").' },
+                { id: 'p5', type: 'mcq', q: 'The first commercials that ______ on TV weren’t very sophisticated.', options: ['were shown', 'was shown', 'showed', 'are shown'], ans: 'were shown', exp: 'Past Simple Passive: "commercials" (l.mn.) w przeszłości -> "were shown".' },
+                { id: 'p6', type: 'mcq', q: 'I took photos while the actors ______.', options: ['were being interviewed', 'were interviewing', 'are being interviewed', 'had interviewed'], ans: 'were being interviewed', exp: 'Past Continuous Passive ("while..."): czynność trwająca w przeszłości -> "were being interviewed".' },
+                { id: 'p7', type: 'mcq', q: '______ a lot of shoes made in Portugal?', options: ['Are', 'Do', 'Is', 'Have'], ans: 'Are', exp: 'W pytaniach w Present Simple Passive nie używamy "Do", tylko "Are" przed podmiotem w liczbie mnogiej.' },
+                { id: 'p8', type: 'mcq', q: 'I wonder if these jeans ______ for another pair.', options: ['could be exchanged', 'could exchange', 'can exchanged', 'be exchanged'], ans: 'could be exchanged', exp: 'Czasownik modalny w stronie biernej: "could" + "be" + V3 ("exchanged").' },
+                { id: 'p9', type: 'mcq', q: 'She ______ ten pounds for the bank transaction yesterday.', options: ['was charged', 'charged', 'is charged', 'has charged'], ans: 'was charged', exp: 'Past Simple Passive ("yesterday"): "was charged" (została obciążona opłatą).' },
+                { id: 'p10', type: 'mcq', q: 'A huge billboard ______ on the wall outside our school last week.', options: ['was put up', 'put up', 'were put up', 'has put up'], ans: 'was put up', exp: 'Past Simple Passive: "a billboard" (l.poj.) + "was" + V3 ("put up").' },
+                { id: 'p11', type: 'input', q: 'Przekształć na stronę bierną (wpisz brakujący fragment): We have ordered the book for you. ➔ The book __________ for you.', ans: ['has been ordered'], exp: 'Present Perfect Passive dla liczby pojedynczej ("The book"): "has been ordered".' },
+                { id: 'p12', type: 'input', q: 'Przekształć pytanie na stronę bierną: Do banks charge customers for withdrawing cash? ➔ __________ for withdrawing cash?', ans: ['Are customers charged'], exp: 'Pytanie w Present Simple Passive: "Are" + podmiot ("customers") + V3 ("charged").' },
+                { id: 'p13', type: 'input', q: 'Transformacja ze słowem BANNED (2-5 słów): People shouldn’t advertise near schools. ➔ Adverts __________ near schools.', ans: ['should be banned'], exp: 'Modalne "should" + "be" + V3 ("banned" = powinny być zakazane).' },
+                { id: 'p14', type: 'input', q: 'Transformacja ze słowem BEING (2-5 słów): People are spending more money on clothes than last year. ➔ More money __________ clothes than it was last year.', ans: ['is being spent on'], exp: '"Money" jest niepoliczalne (liczba pojedyncza!), więc Present Continuous Passive to "is being spent on".' },
+                { id: 'p15', type: 'mcq', q: 'Cyber Monday should not ______ if you are looking for online deals.', options: ['be forgotten', 'forgotten', 'be forgetting', 'forgot'], ans: 'be forgotten', exp: 'Po czasowniku modalnym "should not" stawiamy "be" + V3 ("forgotten").' },
+                { id: 'p16', type: 'mcq', q: 'Shopping habits ______ forever by Black Friday and Cyber Monday.', options: ['have been changed', 'has been changed', 'was changed', 'changing'], ans: 'have been changed', exp: '"Shopping habits" to liczba mnoga, więc w Present Perfect Passive używamy "have been changed".' },
+                { id: 'p17', type: 'mcq', q: 'Smartphone ads ______ at teenagers by big tech companies.', options: ['are often aimed', 'is often aimed', 'often aim', 'have often aim'], ans: 'are often aimed', exp: 'Present Simple Passive: "ads" (l.mn.) + "are" + przysłówek "often" + V3 ("aimed").' },
+                { id: 'p18', type: 'mcq', q: 'Can something ______ about this problem right now?', options: ['be done', 'do', 'is done', 'been done'], ans: 'be done', exp: 'Pytanie z czasownikiem modalnym "Can": "Can" + podmiot + "be" + V3 ("done").' },
+                { id: 'p19', type: 'input', q: 'Uzupełnij w Past Simple Passive: My wallet __________ (steal) on the bus yesterday.', ans: ['was stolen'], exp: 'Czasownik nieregularny: steal - stole - stolen. "My wallet" (l.poj.) -> "was stolen".' },
+                { id: 'p20', type: 'input', q: 'Uzupełnij w Future Simple Passive: All the old posters __________ (remove) tomorrow morning.', ans: ['will be removed'], exp: 'Future Simple Passive: "will be" + V3 ("removed").' },
+                { id: 'p21', type: 'mcq', q: 'When we entered the shop, all the best laptops ______.', options: ['had already been sold', 'have already sold', 'were already selling', 'already sold'], ans: 'had already been sold', exp: 'Czynność wcześniejsza niż "entered" (Past Perfect Passive): "had already been sold".' },
+                { id: 'p22', type: 'mcq', q: 'Credit cards ______ in this small village shop.', options: ['aren’t accepted', 'isn’t accepted', 'don’t accept', 'not accepted'], ans: 'aren’t accepted', exp: 'Przeczenie w Present Simple Passive dla liczby mnogiej ("Credit cards"): "aren’t accepted".' },
+                { id: 'p23', type: 'mcq', q: '______ your parcel delivered on time yesterday?', options: ['Was', 'Did', 'Were', 'Has'], ans: 'Was', exp: 'Pytanie w Past Simple Passive dla liczby pojedynczej ("your parcel"): "Was".' },
+                { id: 'p24', type: 'input', q: 'Przekształć zdanie: Someone is painting the school corridor right now. ➔ The school corridor __________ right now.', ans: ['is being painted'], exp: 'Present Continuous Passive: "is being" + V3 ("painted").' },
+                { id: 'p25', type: 'mcq', q: 'Special offers ______ by all kinds of shops the day after Thanksgiving.', options: ['were advertised', 'advertised', 'was advertised', 'were advertising'], ans: 'were advertised', exp: 'Past Simple Passive ("Special offers" - l.mn.): "were advertised".' },
+                { id: 'p26', type: 'mcq', q: 'The contract must ______ before Friday.', options: ['be signed', 'signed', 'to be signed', 'being signed'], ans: 'be signed', exp: 'Po "must" występuje bezokolicznik "be" + V3 ("signed").' },
+                { id: 'p27', type: 'input', q: 'Transformacja ze słowem CHARGED: They didn’t ask us to pay for delivery. ➔ We __________ for delivery.', ans: ['weren’t charged', 'were not charged'], exp: 'Past Simple Passive w przeczeniu: "weren’t charged" (nie obciążono nas opłatą).' },
+                { id: 'p28', type: 'mcq', q: 'Why ______ the new drinks machine installed yet?', options: ['hasn’t', 'isn’t', 'wasn’t', 'doesn’t'], ans: 'hasn’t', exp: 'Słówko "yet" wskazuje na Present Perfect Passive ("hasn’t ... been installed").' },
+                { id: 'p29', type: 'mcq', q: 'Prices in many retail outlets ______ during the winter sales.', options: ['are slashed', 'is slashed', 'slash', 'slashing'], ans: 'are slashed', exp: 'Present Simple Passive: "Prices" (l.mn.) + "are slashed" (są drastycznie obniżane).' },
+                { id: 'p30', type: 'input', q: 'Przekształć pytanie: When will they announce the winner? ➔ When __________?', ans: ['will the winner be announced'], exp: 'Pytanie w Future Simple Passive: "When" + "will" + podmiot ("the winner") + "be" + V3 ("announced").' }
+            ],
+
+            causative: [
+                { id: 'c1', type: 'mcq', q: 'Dad ______ his car serviced at that garage for twenty years.', options: ['has been getting', 'has getting', 'is get', 'was got'], ans: 'has been getting', exp: 'Present Perfect Continuous ("for twenty years") w konstrukcji causative: "has been getting his car serviced".' },
+                { id: 'c2', type: 'mcq', q: 'I ______ my eyes tested by the optician yesterday.', options: ['had', 'have', 'was', 'did'], ans: 'had', exp: 'Past Simple ("yesterday") w konstrukcji have something done: "I had my eyes tested".' },
+                { id: 'c3', type: 'mcq', q: 'I think I’ll ______ my hair dyed next week.', options: ['have', 'had', 'having', 'to have'], ans: 'have', exp: 'Po "I’ll" (will) używamy podstawowej formy "have" + obiekt + V3 ("dyed").' },
+                { id: 'c4', type: 'mcq', q: 'Can we ______ our house decorated this time?', options: ['have', 'had', 'having', 'has'], ans: 'have', exp: 'Po czasowniku modalnym "Can" stawiamy bezokolicznik "have" + obiekt + V3.' },
+                { id: 'c5', type: 'mcq', q: 'He ______ his schedule managed by his personal assistant.', options: ['has', 'have', 'is have', 'having'], ans: 'has', exp: 'Present Simple dla 3. osoby l.poj. ("He"): "has his schedule managed".' },
+                { id: 'c6', type: 'mcq', q: 'The physiotherapist massaged her back, so she ______ her back massaged.', options: ['had', 'has', 'got to', 'was'], ans: 'had', exp: 'Czynność przeszła wykonana przez specjalistę -> Past Simple: "she had her back massaged".' },
+                { id: 'c7', type: 'mcq', q: 'I’m going to ______ my bike fixed today because I have no time.', options: ['have', 'had', 'having', 'has'], ans: 'have', exp: 'Konstrukcja "be going to" + bezokolicznik "have" + obiekt ("my bike") + V3 ("fixed").' },
+                { id: 'c8', type: 'mcq', q: '______ you ever had your hair dyed?', options: ['Have', 'Did', 'Are', 'Do'], ans: 'Have', exp: 'Pytanie w Present Perfect ("ever"): "Have you ever had your hair dyed?".' },
+                { id: 'c9', type: 'mcq', q: 'Will you ______ your hard disk replaced at the computer shop?', options: ['have', 'had', 'having', 'has'], ans: 'have', exp: 'Pytanie z "Will": "Will you have" + obiekt + V3 ("replaced").' },
+                { id: 'c10', type: 'mcq', q: 'Shoppers don’t need to leave home and can have all their purchases ______ to their door.', options: ['delivered', 'deliver', 'delivering', 'been delivered'], ans: 'delivered', exp: 'Po "have + obiekt (all their purchases)" zawsze występuje 3. forma czasownika (V3): "delivered".' },
+                { id: 'c11', type: 'input', q: 'Transformacja ze słowem TESTED (2-5 słów): The optician checked my eyes. ➔ I __________ by the optician.', ans: ['had my eyes tested', 'got my eyes tested'], exp: 'Past Simple Causative: "had/got" + obiekt ("my eyes") + V3 ("tested").' },
+                { id: 'c12', type: 'input', q: 'Transformacja ze słowem DYED (2-5 słów): I think I’ll ask the hairdresser to dye my hair next week. ➔ I think I __________ next week.', ans: ['will have my hair dyed', 'will get my hair dyed', '’ll have my hair dyed', '’ll get my hair dyed'], exp: 'Future Simple Causative: "will have/get my hair dyed".' },
+                { id: 'c13', type: 'input', q: 'Uzupełnij w Present Continuous: We __________ (have / our living room / repaint) right now.', ans: ['are having our living room repainted'], exp: 'Present Continuous: "are having" + obiekt ("our living room") + V3 ("repainted").' },
+                { id: 'c14', type: 'mcq', q: 'Where ______ you ______ your wedding photos taken last summer?', options: ['did / have', 'had / got', 'were / having', 'do / have'], ans: 'did / have', exp: 'Pytanie w Past Simple ("last summer") wymaga operatora "did" i formy podstawowej "have".' },
+                { id: 'c15', type: 'mcq', q: 'She’s at the beauty salon right now. She is ______ her nails done.', options: ['getting', 'get', 'got', 'gets'], ans: 'getting', exp: 'Present Continuous ("is" + "-ing"): "is getting her nails done".' },
+                { id: 'c16', type: 'mcq', q: 'How often ______ he ______ his car washed?', options: ['does / have', 'do / have', 'is / have', 'has / got'], ans: 'does / have', exp: 'Pytanie o rutynę w Present Simple dla "he": "does he have".' },
+                { id: 'c17', type: 'mcq', q: 'We need to ______ a new anti-virus program installed on our laptop.', options: ['get', 'got', 'getting', 'gets'], ans: 'get', exp: 'Po "need to" stawiamy bezokolicznik "get" + obiekt + V3 ("installed").' },
+                { id: 'c18', type: 'input', q: 'Przekształć zdanie: Someone delivers our shopping every Friday. ➔ We __________ every Friday.', ans: ['have our shopping delivered', 'get our shopping delivered'], exp: 'Present Simple Causative: "have/get our shopping delivered".' },
+                { id: 'c19', type: 'mcq', q: 'Unfortunately, Tom ______ his passport stolen while he was on holiday.', options: ['had', 'has', 'was', 'did'], ans: 'had', exp: 'Konstrukcja "have something done" opisuje też nieprzyjemne zdarzenia w przeszłości: "had his passport stolen".' },
+                { id: 'c20', type: 'mcq', q: 'I don’t cut my own hair; I always ______ at the barber’s.', options: ['have it cut', 'cut it', 'have cut it', 'get it cutting'], ans: 'have it cut', exp: 'Pamiętaj o szyku: "have" + obiekt ("it") + V3 ("cut").' },
+                { id: 'c21', type: 'input', q: 'Ułóż pytanie (Past Simple): (you / your bike / repair / yesterday?) ➔ __________ yesterday?', ans: ['Did you have your bike repaired', 'Did you get your bike repaired'], exp: 'Pytanie w Past Simple: "Did you have/get your bike repaired?".' },
+                { id: 'c22', type: 'mcq', q: 'They ______ their social media account managed by an expert since January.', options: ['have had', 'had', 'are having', 'will have'], ans: 'have had', exp: 'Słówko "since January" wymaga Present Perfect: "have had" + obiekt + V3.' },
+                { id: 'c23', type: 'mcq', q: 'You should ______ your brakes checked before driving to the mountains.', options: ['have', 'had', 'having', 'to have'], ans: 'have', exp: 'Po "should" używamy bezokolicznika "have" + obiekt ("your brakes") + V3 ("checked").' },
+                { id: 'c24', type: 'input', q: 'Transformacja ze słowem SERVICED: A mechanic is servicing my skateboard right now. ➔ I __________ right now.', ans: ['am having my skateboard serviced', 'am getting my skateboard serviced', '’m having my skateboard serviced', '’m getting my skateboard serviced'], exp: 'Present Continuous Causative: "am having/getting my skateboard serviced".' },
+                { id: 'c25', type: 'mcq', q: 'Did she ______ her wedding dress made by a famous designer?', options: ['have', 'had', 'has', 'having'], ans: 'have', exp: 'Po "Did she" stawiamy bezokolicznik "have".' },
+                { id: 'c26', type: 'mcq', q: 'I hate ______ my photo taken!', options: ['having', 'have', 'had', 'to having'], ans: 'having', exp: 'Po czasowniku "hate" często stosujemy formę "-ing": "hate having my photo taken".' },
+                { id: 'c27', type: 'input', q: 'Uzupełnij w Future Simple: Tomorrow we __________ (get / new windows / install).', ans: ['will get new windows installed', '’ll get new windows installed'], exp: 'Future Simple z "get": "will get new windows installed".' },
+                { id: 'c28', type: 'mcq', q: 'Why didn’t you ______ your suit dry-cleaned before the wedding?', options: ['get', 'got', 'getting', 'gets'], ans: 'get', exp: 'Po "didn’t you" zawsze używamy formy podstawowej czasownika: "get".' },
+                { id: 'c29', type: 'mcq', q: 'My neighbour ______ his dog walked by a professional dog walker every afternoon.', options: ['gets', 'get', 'is get', 'getting'], ans: 'gets', exp: 'Present Simple dla 3. osoby l.poj. ("My neighbour"): "gets his dog walked".' },
+                { id: 'c30', type: 'input', q: 'Transformacja ze słowem TAKEN: A professional photographer took our family portrait. ➔ We __________ by a professional photographer.', ans: ['had our family portrait taken', 'got our family portrait taken'], exp: 'Past Simple Causative: "had/got our family portrait taken".' }
+            ],
+
+            vocab_uoe: [
+                { id: 'u1', type: 'mcq', q: 'I haven’t got any money in my bank account, so I need to pay by ______ card.', options: ['credit', 'debit', 'ID', 'banknote'], ans: 'credit', exp: 'Skoro nie masz środków na koncie ("haven’t got any money in my bank account"), musisz zapłacić kartą kredytową ("credit card"), a nie debetową!' },
+                { id: 'u2', type: 'mcq', q: 'Some cashpoint machines charge you for ______ cash.', options: ['withdrawing', 'raising', 'paying', 'borrowing'], ans: 'withdrawing', exp: 'Stała kolokacja: "withdraw cash" = wypłacać gotówkę z bankomatu.' },
+                { id: 'u3', type: 'mcq', q: 'A lot of students in the UK have to take out a ______ so they can go to university.', options: ['loan', 'debt', 'fortune', 'bargain'], ans: 'loan', exp: 'Kolokacja: "take out a loan" = wziąć pożyczkę / kredyt studencki.' },
+                { id: 'u4', type: 'mcq', q: 'My new watch broke after two days. It was a complete ______.', options: ['waste of money', 'bargain', 'good deal', 'value for money'], ans: 'waste of money', exp: 'Skoro zegarek od razu się zepsuł, to była "waste of money" (strata pieniędzy).' },
+                { id: 'u5', type: 'mcq', q: 'Before you exchange money, you should always check what the ______ is.', options: ['exchange rate', 'coin', 'note', 'loose change'], ans: 'exchange rate', exp: '"Exchange rate" = kurs wymiany walut.' },
+                { id: 'u6', type: 'mcq', q: 'When I was on holiday, I quickly ______ out of money because I was spending it like water.', options: ['ran', 'walked', 'stayed', 'went'], ans: 'ran', exp: 'Czasownik frazowy: "run out of money" (w czasie przeszłym: "ran out of money") = skończyły mi się pieniądze.' },
+                { id: 'u7', type: 'mcq', q: 'I pay for lunch at school with a prepaid card so I don’t need to take loose ______.', options: ['change', 'money', 'notes', 'coins'], ans: 'change', exp: 'Kolokacja z tabelki: "loose change" = drobne pieniądze.' },
+                { id: 'u8', type: 'mcq', q: 'The advertising ______ is great! It’s really memorable and it’s only three words!', options: ['slogan', 'jingle', 'spam', 'commercial'], ans: 'slogan', exp: 'Krótkie, chwytliwe zdanie reklamowe to "advertising slogan".' },
+                { id: 'u9', type: 'mcq', q: 'I sent you a file with a really catchy ______ I heard on the radio last week.', options: ['jingle', 'poster', 'hoarding', 'receipt'], ans: 'jingle', exp: 'Wpadająca w ucho melodyjka reklamowa w radiu to "jingle".' },
+                { id: 'u10', type: 'mcq', q: 'I didn’t open your email because I thought it was ______ so I deleted it.', options: ['spam', 'advert', 'slogan', 'refund'], ans: 'spam', exp: 'Niechciane wiadomości w skrzynce mailowej to "spam".' },
+                { id: 'u11', type: 'mcq', q: 'I think you’ve got more money than ______. I would never pay so much for a car!', options: ['sense', 'water', 'burn', 'gold'], ans: 'sense', exp: 'Idiom z tabelki: "have more money than sense" = nie wiedzieć, co robić z pieniędzmi.' },
+                { id: 'u12', type: 'mcq', q: 'She decided not to go on holiday because she was in the ______.', options: ['red', 'black', 'debt', 'broke'], ans: 'red', exp: 'Idiom z zad. 6: "be in the red" = być na minusie / mieć długi.' },
+                { id: 'u13', type: 'mcq', q: 'The restaurant we went to last night was a total ______ – £50 for a small pizza!', options: ['rip-off', 'bargain', 'discount', 'purchase'], ans: 'rip-off', exp: 'Zawyżona cena / zdzierstwo to po angielsku "rip-off".' },
+                { id: 'u14', type: 'mcq', q: 'Black Friday is the eagerly-awaited November day ______ prices are slashed.', options: ['when', 'where', 'which', 'who'], ans: 'when', exp: 'Zadanie 5 ze zdjęcia: odnosimy się do dnia ("November day"), więc używamy zaimka względnego "when".' },
+                { id: 'u15', type: 'mcq', q: 'It only became well-known in the UK in 2013, when ______ huge discounts were offered.', options: ['such', 'so', 'many', 'those'], ans: 'such', exp: 'Przed rzeczownikiem z przymiotnikiem ("huge discounts") używamy "such" ("so" stawiamy przed samym przymiotnikiem).' },
+                { id: 'u16', type: 'mcq', q: 'On Cyber Monday, many people go ______ hunting online.', options: ['bargain', 'offer', 'price', 'purchase'], ans: 'bargain', exp: 'Stały zwrot z tabelki 8B: "go bargain hunting" = polować na okazje.' },
+                { id: 'u17', type: 'mcq', q: '______, you may be surprised to learn that people don’t actually spend more than in the past.', options: ['However', 'Despite', 'Although', 'Whereas'], ans: 'However', exp: 'Na początku zdania przed przecinkiem stawiamy "However" (Jednak).' },
+                { id: 'u18', type: 'input', q: 'Uzupełnij właściwym przyimkiem (Remember More): My parents say I’m not careful ______ money.', ans: ['with'], exp: 'Kolokacja: "be careful with money" = ostrożnie obchodzić się z pieniędzmi.' },
+                { id: 'u19', type: 'input', q: 'Uzupełnij właściwym przyimkiem (Remember More): I rarely have money ______ me because I pay by card.', ans: ['on'], exp: 'Kolokacja: "have money on you" = mieć gotówkę przy sobie.' },
+                { id: 'u20', type: 'input', q: 'Uzupełnij właściwym przyimkiem: I usually pay by a bank card, not ______ cash.', ans: ['in'], exp: 'Uwaga na różnicę: "pay BY card", ale "pay IN cash"!' },
+                { id: 'u21', type: 'input', q: 'Uzupełnij właściwym przyimkiem: I often buy things which are ______ special offer.', ans: ['on'], exp: 'Zwrot z tabelki 8B: "on special offer" = w promocji.' },
+                { id: 'u22', type: 'input', q: 'Uzupełnij właściwym przyimkiem: As a result, I’m often short ______ money or even broke.', ans: ['of'], exp: 'Zwrot z tabelki 8C: "be short of money" = mieć mało pieniędzy.' },
+                { id: 'u23', type: 'mcq', q: 'You can’t have both a new smartphone and a laptop – I’m not ______ of money!', options: ['made', 'done', 'full', 'built'], ans: 'made', exp: 'Idiom: "be made of money" = mieć mnóstwo pieniędzy.' },
+                { id: 'u24', type: 'mcq', q: 'They ______ money like water. They really should try to save some.', options: ['spend', 'waste', 'throw', 'pour'], ans: 'spend', exp: 'Idiom: "spend money like water" = szastać pieniędzmi.' },
+                { id: 'u25', type: 'mcq', q: 'Please keep your ______ if you want to exchange the T-shirt or get a refund.', options: ['receipt', 'recipe', 'prescription', 'booking'], ans: 'receipt', exp: '"Receipt" = paragon (nie mylić z "recipe" = przepis kulinarny!).' },
+                { id: 'u26', type: 'mcq', q: '______ the high prices, the new shopping mall was packed with customers.', options: ['Despite', 'Although', 'However', 'Consequently'], ans: 'Despite', exp: 'Przed grupą rzeczownikową ("the high prices") używamy "Despite" (pomimo).' },
+                { id: 'u27', type: 'mcq', q: 'They didn’t have the right size in stock; ______, I cancelled my order.', options: ['consequently', 'although', 'despite', 'however'], ans: 'consequently', exp: '"Consequently" = w rezultacie / w konsekwencji (wyraża skutek).' },
+                { id: 'u28', type: 'mcq', q: 'Could you give me your ______ reference so I can check the status of your delivery?', options: ['booking', 'banking', 'buying', 'billing'], ans: 'booking', exp: 'Słówko z sekcji 8E Speaking: "booking reference" = numer referencyjny rezerwacji.' },
+                { id: 'u29', type: 'mcq', q: 'I’m afraid we can’t ______ a new car this year because we are saving for a flat.', options: ['afford', 'charge', 'borrow', 'lend'], ans: 'afford', exp: '"Afford" = móc sobie na coś pozwolić finansowo.' },
+                { id: 'u30', type: 'input', q: 'Słowotwórstwo / definicja (Remember More): Buying and selling goods and services using a computer and the Internet is called ______ (10 liter, na literę e...).', ans: ['e-commerce', 'ecommerce'], exp: 'Słówko z listy 8D: "e-commerce" = handel elektroniczny.' }
+            ]
+        };
+
+        // =========================================================================
+        // 3. BAZA CZASOWNIKÓW NIEREGULARNYCH (V1 - V2 - V3) DO UNIT 08
+        // =========================================================================
+        const IRREGULAR_VERBS = [
+            { v1: 'sell', v2: 'sold', v3: 'sold', pl: 'sprzedawać' },
+            { v1: 'make', v2: 'made', v3: 'made', pl: 'robić, produkować' },
+            { v1: 'take', v2: 'took', v3: 'taken', pl: 'brać, robić (zdjęcia)' },
+            { v1: 'show', v2: 'showed', v3: 'shown', pl: 'pokazywać, emitować' },
+            { v1: 'steal', v2: 'stole', v3: 'stolen', pl: 'kraść' },
+            { v1: 'pay', v2: 'paid', v3: 'paid', pl: 'płacić' },
+            { v1: 'cut', v2: 'cut', v3: 'cut', pl: 'ciąć, obcinać (włosy)' },
+            { v1: 'do', v2: 'did', v3: 'done', pl: 'robić (np. paznokcie)' },
+            { v1: 'buy', v2: 'bought', v3: 'bought', pl: 'kupować' },
+            { v1: 'spend', v2: 'spent', v3: 'spent', pl: 'wydawać (pieniądze)' },
+            { v1: 'send', v2: 'sent', v3: 'sent', pl: 'wysyłać' },
+            { v1: 'build', v2: 'built', v3: 'built', pl: 'budować' },
+            { v1: 'write', v2: 'wrote', v3: 'written', pl: 'pisać' },
+            { v1: 'choose', v2: 'chose', v3: 'chosen', pl: 'wybierać' },
+            { v1: 'break', v2: 'broke', v3: 'broken', pl: 'psuć, łamać' },
+            { v1: 'keep', v2: 'kept', v3: 'kept', pl: 'trzymać, zachować' },
+            { v1: 'lose', v2: 'lost', v3: 'lost', pl: 'gubić, tracić' },
+            { v1: 'find', v2: 'found', v3: 'found', pl: 'znajdować' },
+            { v1: 'give', v2: 'gave', v3: 'given', pl: 'dawać' },
+            { v1: 'put (up)', v2: 'put', v3: 'put', pl: 'kłaść / rozwieszać' },
+            { v1: 'forget', v2: 'forgot', v3: 'forgotten', pl: 'zapominać' },
+            { v1: 'withdraw', v2: 'withdrew', v3: 'withdrawn', pl: 'wypłacać (gotówkę)' }
+        ];
+
+        // =========================================================================
+        // 4. STAN APLIKACJI I ZARZĄDZANIE PAMIĘCIĄ (LOCALSTORAGE)
+        // =========================================================================
+        const STORAGE_KEY = 'unit08_master_state_v1';
+        let appState = {
+            theme: 'light',
+            learnedVocab: [], // tablica ID opanowanych słówek
+            testAnswers: {
+                passive: {},   // { qId: { userAns: '...', isCorrect: true/false } }
+                causative: {},
+                vocab_uoe: {}
+            }
+        };
+
+        // Zmienne sesyjne UI
+        let filteredVocab = [...VOCAB_DATA];
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+        let cardDirection = 'EN_PL'; // 'EN_PL' lub 'PL_EN'
+        let typingQueue = [];
+        let typingIndex = 0;
+        let typingCorrectCount = 0;
+
+        let activeTestTopic = 'passive';
+        let testQuestionOrder = {
+            passive: TESTS_DATA.passive.map((_, i) => i),
+            causative: TESTS_DATA.causative.map((_, i) => i),
+            vocab_uoe: TESTS_DATA.vocab_uoe.map((_, i) => i)
+        };
+        let filterWrongOnly = false;
+
+        // Wczytanie stanu z localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Nie udało się odczytać stanu z localStorage', e);
+            }
+            applyTheme(appState.theme);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Nie udało się zapisać stanu w localStorage', e);
+            }
+            updateGlobalProgressUI();
+        }
+
+        function showToast(msg, icon = '✅') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+            }, 2600);
+        }
+
+        function resetAllProgress() {
+            appState.learnedVocab = [];
+            appState.testAnswers = { passive: {}, causative: {}, vocab_uoe: {} };
+            saveState();
+            filterVocab();
+            renderTestQuestions();
+            showToast('Cały postęp został wyzerowany.', '🔄');
+        }
+
+        // =========================================================================
+        // 5. MOTYW (DARK/LIGHT) I NAWIGACJA
+        // =========================================================================
+        function applyTheme(theme) {
+            const html = document.documentElement;
+            if (theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme(appState.theme);
+            saveState();
+        });
+
+        function switchTab(tabName) {
+            ['theory', 'vocab', 'tests', 'verbs'].forEach(t => {
+                document.getElementById(`section-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+
+            document.getElementById(`section-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+            activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+
+            if (tabName === 'vocab') renderFlashcard();
+            if (tabName === 'tests') renderTestQuestions();
+            if (tabName === 'verbs') renderVerbsTable();
+        }
+
+        function switchTheorySub(subName) {
+            ['passive', 'causative', 'vocab-grammar'].forEach(s => {
+                document.getElementById(`theory-${s}`).classList.add('hidden');
+                const btn = document.getElementById(`sub-btn-${s}`);
+                btn.classList.remove('bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300', 'border', 'border-indigo-200', 'dark:border-indigo-800');
+                btn.classList.add('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+
+            document.getElementById(`theory-${subName}`).classList.remove('hidden');
+            const activeSub = document.getElementById(`sub-btn-${subName}`);
+            activeSub.classList.add('bg-indigo-50', 'dark:bg-indigo-950/60', 'text-indigo-700', 'dark:text-indigo-300', 'border', 'border-indigo-200', 'dark:border-indigo-800');
+            activeSub.classList.remove('text-slate-600', 'dark:text-slate-400', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+        }
+
+        function updateGlobalProgressUI() {
+            const totalVocab = VOCAB_DATA.length;
+            const learnedCount = appState.learnedVocab.length;
+            document.getElementById('header-vocab-count').textContent = `${learnedCount}/${totalVocab}`;
+            document.getElementById('header-vocab-bar').style.width = `${Math.round((learnedCount / totalVocab) * 100)}%`;
+
+            // Aktualizacja wyników testów na kartach
+            ['passive', 'causative', 'vocab_uoe'].forEach(topic => {
+                const answers = appState.testAnswers[topic] || {};
+                const correct = Object.values(answers).filter(a => a.isCorrect).length;
+                const badge = document.getElementById(`score-badge-${topic}`);
+                if (badge) badge.textContent = `Wynik: ${correct}/30`;
+            });
+        }
+
+        // =========================================================================
+        // 6. LOGIKA FISZEK I SŁOWNICTWA
+        // =========================================================================
+        function setVocabMode(mode) {
+            ['flashcards', 'typing', 'list'].forEach(m => {
+                document.getElementById(`vocab-view-${m}`).classList.add('hidden');
+                const btn = document.getElementById(`vmode-${m}`);
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+            });
+
+            document.getElementById(`vocab-view-${mode}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`vmode-${mode}`);
+            activeBtn.classList.add('bg-indigo-600', 'text-white');
+            activeBtn.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300');
+
+            if (mode === 'flashcards') renderFlashcard();
+            if (mode === 'typing') initTypingMode();
+            if (mode === 'list') renderVocabList();
+        }
+
+        function filterVocab() {
+            const cat = document.getElementById('vocab-category-filter').value;
+            const onlyUnlearned = document.getElementById('vocab-only-unlearned').checked;
+
+            filteredVocab = VOCAB_DATA.filter(item => {
+                const catMatch = cat === 'all' || item.cat === cat;
+                const unlearnedMatch = !onlyUnlearned || !appState.learnedVocab.includes(item.id);
+                return catMatch && unlearnedMatch;
+            });
+
+            if (filteredVocab.length === 0) {
+                filteredVocab = [...VOCAB_DATA];
+                document.getElementById('vocab-only-unlearned').checked = false;
+                showToast('Wszystkie słówka w tej kategorii są już opanowane!', '🎉');
+            }
+
+            currentCardIndex = 0;
+            isCardFlipped = false;
+            renderFlashcard();
+            initTypingMode();
+            renderVocabList();
+        }
+
+        function renderFlashcard() {
+            if (filteredVocab.length === 0) return;
+            const card = filteredVocab[currentCardIndex];
+            const inner = document.getElementById('flashcard-inner');
+
+            if (isCardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+
+            document.getElementById('fc-counter').textContent = `Karta ${currentCardIndex + 1} z ${filteredVocab.length}`;
+            document.getElementById('fc-cat-badge').textContent = CAT_LABELS[card.cat];
+
+            const isLearned = appState.learnedVocab.includes(card.id);
+            const statusBadge = document.getElementById('fc-status-badge');
+            if (isLearned) {
+                statusBadge.textContent = '✅ Opanowane';
+                statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300';
+            } else {
+                statusBadge.textContent = '🔁 Do powtórki';
+                statusBadge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+            }
+
+            if (cardDirection === 'EN_PL') {
+                document.getElementById('fc-front-text').textContent = card.en;
+                document.getElementById('fc-back-text').textContent = card.pl;
+            } else {
+                document.getElementById('fc-front-text').textContent = card.pl;
+                document.getElementById('fc-back-text').textContent = card.en;
+            }
+            document.getElementById('fc-example-text').textContent = `"${card.ex}"`;
+        }
+
+        function flipCard() {
+            isCardFlipped = !isCardFlipped;
+            renderFlashcard();
+        }
+
+        function nextCard() {
+            isCardFlipped = false;
+            currentCardIndex = (currentCardIndex + 1) % filteredVocab.length;
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            isCardFlipped = false;
+            currentCardIndex = (currentCardIndex - 1 + filteredVocab.length) % filteredVocab.length;
+            renderFlashcard();
+        }
+
+        function toggleCardDirection() {
+            cardDirection = cardDirection === 'EN_PL' ? 'PL_EN' : 'EN_PL';
+            document.getElementById('fc-dir-btn').textContent = `Kierunek: ${cardDirection === 'EN_PL' ? 'ANG ➔ PL' : 'PL ➔ ANG'}`;
+            isCardFlipped = false;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = filteredVocab.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredVocab[i], filteredVocab[j]] = [filteredVocab[j], filteredVocab[i]];
+            }
+            currentCardIndex = 0;
+            isCardFlipped = false;
+            renderFlashcard();
+            showToast('Przelosowano talię fiszek.', '🔀');
+        }
+
+        function markCardLearned(learned) {
+            const card = filteredVocab[currentCardIndex];
+            if (learned) {
+                if (!appState.learnedVocab.includes(card.id)) {
+                    appState.learnedVocab.push(card.id);
+                }
+                showToast(`Oznaczono jako opanowane: ${card.en}`, '✅');
+            } else {
+                appState.learnedVocab = appState.learnedVocab.filter(id => id !== card.id);
+                showToast(`Zostawiono do powtórki: ${card.en}`, '🔁');
+            }
+            saveState();
+            nextCard();
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Twoja przeglądarka nie obsługuje syntezatora mowy.', '⚠️');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const cleanText = text.split('/')[0].replace(/sb’s|sb|sth/g, 'something').trim();
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            utter.lang = 'en-GB';
+            utter.rate = 0.95;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakCurrentCard() {
+            const card = filteredVocab[currentCardIndex];
+            if (card) speakText(card.en);
+        }
+
+        // Obsługa klawiatury dla fiszek (Spacja = obrót, Strzałki = zmiana karty)
+        document.addEventListener('keydown', (e) => {
+            const vocabVisible = !document.getElementById('section-vocab').classList.contains('hidden');
+            const fcVisible = !document.getElementById('vocab-view-flashcards').classList.contains('hidden');
+            if (!vocabVisible || !fcVisible) return;
+            if (document.activeElement.tagName === 'INPUT') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Tryb wpisywania słówek
+        function initTypingMode() {
+            typingQueue = [...filteredVocab].sort(() => Math.random() - 0.5);
+            typingIndex = 0;
+            typingCorrectCount = 0;
+            loadNextTypingWord();
+        }
+
+        function loadNextTypingWord() {
+            if (typingQueue.length === 0) return;
+            const item = typingQueue[typingIndex % typingQueue.length];
+            document.getElementById('typing-cat').textContent = CAT_LABELS[item.cat];
+            document.getElementById('typing-pl').textContent = item.pl;
+            document.getElementById('typing-score').textContent = `Poprawne w tej serii: ${typingCorrectCount}`;
+
+            const mainEn = item.en.split('/')[0].trim();
+            const hint = mainEn.split(' ').map(w => w[0] + '_'.repeat(Math.max(0, w.length - 1))).join(' ');
+            document.getElementById('typing-hint').textContent = `Podpowiedź: ${hint}`;
+
+            const input = document.getElementById('typing-input');
+            input.value = '';
+            input.focus();
+            document.getElementById('typing-feedback').classList.add('hidden');
+        }
+
+        function checkTypingAnswer(e) {
+            e.preventDefault();
+            const item = typingQueue[typingIndex % typingQueue.length];
+            const userVal = document.getElementById('typing-input').value.trim().toLowerCase();
+            const validAnswers = item.en.split('/').map(s => s.trim().toLowerCase());
+            const fb = document.getElementById('typing-feedback');
+
+            if (validAnswers.includes(userVal)) {
+                typingCorrectCount++;
+                fb.className = 'p-4 rounded-2xl text-sm font-medium bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800';
+                fb.innerHTML = `✅ Świetnie! Poprawna odpowiedź: <strong>${item.en}</strong>`;
+                fb.classList.remove('hidden');
+                speakText(item.en);
+                setTimeout(() => {
+                    typingIndex++;
+                    loadNextTypingWord();
+                }, 1300);
+            } else {
+                fb.className = 'p-4 rounded-2xl text-sm font-medium bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800';
+                fb.innerHTML = `❌ Nie do końca. Poprawna pisownia to: <strong>${item.en}</strong>`;
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function skipTypingWord() {
+            const item = typingQueue[typingIndex % typingQueue.length];
+            const fb = document.getElementById('typing-feedback');
+            fb.className = 'p-4 rounded-2xl text-sm font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800';
+            fb.innerHTML = `💡 Poprawna odpowiedź: <strong>${item.en}</strong>`;
+            fb.classList.remove('hidden');
+            speakText(item.en);
+            setTimeout(() => {
+                typingIndex++;
+                loadNextTypingWord();
+            }, 1600);
+        }
+
+        // Pełna lista słówek
+        function renderVocabList() {
+            const query = (document.getElementById('vocab-search-input')?.value || '').toLowerCase();
+            const tbody = document.getElementById('vocab-table-body');
+            tbody.innerHTML = '';
+
+            filteredVocab
+                .filter(item => item.en.toLowerCase().includes(query) || item.pl.toLowerCase().includes(query))
+                .forEach(item => {
+                    const isLearned = appState.learnedVocab.includes(item.id);
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40 transition';
+                    tr.innerHTML = `
+                        <td class="p-3.5 font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <button onclick="speakText('${item.en.replace(/'/g, "\\'")}')" class="text-indigo-500 hover:text-indigo-700" title="Wymowa">🔊</button>
+                            <span>${item.en}</span>
+                        </td>
+                        <td class="p-3.5 text-slate-700 dark:text-slate-300">${item.pl}</td>
+                        <td class="p-3.5 text-xs text-slate-500 dark:text-slate-400 italic hidden sm:table-cell">${item.ex}</td>
+                        <td class="p-3.5 text-right">
+                            <button onclick="toggleListVocabStatus('${item.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${isLearned ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">
+                                ${isLearned ? '✅ Umiem' : 'Powtórz'}
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+        }
+
+        function toggleListVocabStatus(id) {
+            if (appState.learnedVocab.includes(id)) {
+                appState.learnedVocab = appState.learnedVocab.filter(x => x !== id);
+            } else {
+                appState.learnedVocab.push(id);
+            }
+            saveState();
+            renderVocabList();
+        }
+
+        // =========================================================================
+        // 7. LOGIKA TESTÓW (3 x 30 PYTAŃ)
+        // =========================================================================
+        const TOPIC_TITLES = {
+            passive: 'Test 1: Strona bierna (The Passive)',
+            causative: 'Test 2: Have / Get Something Done (Causative)',
+            vocab_uoe: 'Test 3: Słownictwo, Przyimki i Use of English'
+        };
+
+        function selectTestTopic(topic) {
+            activeTestTopic = topic;
+            filterWrongOnly = false;
+            document.getElementById('btn-filter-wrong').classList.remove('ring-2', 'ring-amber-500');
+
+            ['passive', 'causative', 'vocab_uoe'].forEach(t => {
+                const card = document.getElementById(`test-card-${t}`);
+                if (t === topic) {
+                    card.classList.remove('border', 'border-slate-200', 'dark:border-slate-800');
+                    card.classList.add('border-2', 'border-indigo-600');
+                } else {
+                    card.classList.remove('border-2', 'border-indigo-600');
+                    card.classList.add('border', 'border-slate-200', 'dark:border-slate-800');
+                }
+            });
+
+            renderTestQuestions();
+        }
+
+        function toggleWrongOnlyFilter() {
+            filterWrongOnly = !filterWrongOnly;
+            const btn = document.getElementById('btn-filter-wrong');
+            if (filterWrongOnly) {
+                btn.classList.add('ring-2', 'ring-amber-500');
+            } else {
+                btn.classList.remove('ring-2', 'ring-amber-500');
+            }
+            renderTestQuestions();
+        }
+
+        function shuffleCurrentTest() {
+            const arr = testQuestionOrder[activeTestTopic];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            renderTestQuestions();
+            showToast('Przelosowano kolejność 30 pytań.', '🔀');
+        }
+
+        function resetCurrentTest() {
+            appState.testAnswers[activeTestTopic] = {};
+            filterWrongOnly = false;
+            saveState();
+            renderTestQuestions();
+            showToast('Wyczyszczono odpowiedzi w tym teście.', '🔄');
+        }
+
+        function renderTestQuestions() {
+            const questions = TESTS_DATA[activeTestTopic];
+            const order = testQuestionOrder[activeTestTopic];
+            const savedAnswers = appState.testAnswers[activeTestTopic] || {};
+
+            const answeredCount = Object.keys(savedAnswers).length;
+            const correctCount = Object.values(savedAnswers).filter(a => a.isCorrect).length;
+            const wrongCount = Object.values(savedAnswers).filter(a => !a.isCorrect).length;
+
+            document.getElementById('active-test-title').textContent = TOPIC_TITLES[activeTestTopic];
+            document.getElementById('active-test-stats').textContent = `Udzielono odpowiedzi: ${answeredCount} / 30 • Poprawne: ${correctCount} (${Math.round((correctCount / 30) * 100)}%)`;
+            document.getElementById('btn-filter-wrong').textContent = `🔁 Powtórz tylko błędne (${wrongCount})`;
+            document.getElementById('test-progress-bar').style.width = `${Math.round((answeredCount / 30) * 100)}%`;
+
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            let displayedCount = 0;
+
+            order.forEach((origIdx, displayIdx) => {
+                const qObj = questions[origIdx];
+                const record = savedAnswers[qObj.id];
+
+                if (filterWrongOnly && (!record || record.isCorrect)) {
+                    return;
+                }
+                displayedCount++;
+
+                const card = document.createElement('div');
+                let borderClass = 'border-slate-200 dark:border-slate-800';
+                if (record) {
+                    borderClass = record.isCorrect ? 'border-emerald-500/80 dark:border-emerald-600/70' : 'border-rose-500/80 dark:border-rose-600/70';
+                }
+
+                card.className = `bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border-2 ${borderClass} shadow-sm space-y-4 transition`;
+
+                // Nagłówek pytania
+                let html = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Pytanie ${displayIdx + 1} / 30 ${qObj.type === 'input' ? '• Wpisz odpowiedź' : '• Wybór'}</span>
+                            <p class="text-base font-semibold text-slate-900 dark:text-white leading-snug">${qObj.q}</p>
+                        </div>
+                        ${record ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 ${record.isCorrect ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300'}">${record.isCorrect ? '✅ Dobrze' : '❌ Błąd'}</span>` : ''}
+                    </div>
+                `;
+
+                // Treść odpowiedzi (MCQ lub INPUT)
+                if (qObj.type === 'mcq') {
+                    html += `<div class="grid sm:grid-cols-2 gap-2.5">`;
+                    qObj.options.forEach(opt => {
+                        let btnStyle = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-800 dark:text-slate-200';
+                        if (record) {
+                            if (opt === qObj.ans) {
+                                btnStyle = 'bg-emerald-50 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
+                            } else if (opt === record.userAns && !record.isCorrect) {
+                                btnStyle = 'bg-rose-50 dark:bg-rose-950/70 border-rose-500 text-rose-900 dark:text-rose-200 line-through';
+                            } else {
+                                btnStyle = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200 dark:border-slate-800 opacity-60';
+                            }
+                        }
+
+                        html += `
+                            <button onclick="answerMcq('${qObj.id}', '${opt.replace(/'/g, "\\'")}')" class="text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${btnStyle}">
+                                ${opt}
+                            </button>
+                        `;
+                    });
+                    html += `</div>`;
+                } else {
+                    const prevVal = record ? record.userAns : '';
+                    html += `
+                        <form onsubmit="answerInput(event, '${qObj.id}')" class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="input-${qObj.id}" value="${prevVal.replace(/"/g, '&quot;')}" placeholder="Wpisz brakujący fragment..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">
+                                Sprawdź
+                            </button>
+                        </form>
+                    `;
+                }
+
+                // Wyjaśnienie po udzieleniu odpowiedzi
+                if (record) {
+                    const correctDisplay = Array.isArray(qObj.ans) ? qObj.ans[0] : qObj.ans;
+                    html += `
+                        <div class="p-3.5 rounded-xl text-xs leading-relaxed ${record.isCorrect ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-800/60' : 'bg-rose-50/70 dark:bg-rose-950/30 text-rose-900 dark:text-rose-200 border border-rose-200/80 dark:border-rose-800/60'}">
+                            ${!record.isCorrect ? `<p class="font-bold mb-1">Poprawna odpowiedź: <span class="underline">${correctDisplay}</span></p>` : ''}
+                            <p><strong>Wyjaśnienie:</strong> ${qObj.exp}</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = html;
+                container.appendChild(card);
+            });
+
+            if (displayedCount === 0 && filterWrongOnly) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800">
+                        <p class="text-lg font-bold">Brak błędnych odpowiedzi w tym zestawie! 🎉</p>
+                        <button onclick="toggleWrongOnlyFilter()" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Pokaż wszystkie pytania</button>
+                    </div>
+                `;
+            }
+        }
+
+        function normalizeStr(str) {
+            return str.trim().toLowerCase().replace(/\s+/g, ' ').replace(/’/g, "'");
+        }
+
+        function answerMcq(qId, chosenOption) {
+            const qObj = TESTS_DATA[activeTestTopic].find(q => q.id === qId);
+            if (!qObj) return;
+            const isCorrect = chosenOption === qObj.ans;
+            appState.testAnswers[activeTestTopic][qId] = { userAns: chosenOption, isCorrect };
+            saveState();
+            renderTestQuestions();
+        }
+
+        function answerInput(e, qId) {
+            e.preventDefault();
+            const qObj = TESTS_DATA[activeTestTopic].find(q => q.id === qId);
+            if (!qObj) return;
+            const rawVal = document.getElementById(`input-${qId}`).value;
+            if (!rawVal.trim()) return;
+
+            const userNorm = normalizeStr(rawVal);
+            const isCorrect = qObj.ans.some(valid => normalizeStr(valid) === userNorm);
+
+            appState.testAnswers[activeTestTopic][qId] = { userAns: rawVal.trim(), isCorrect };
+            saveState();
+            renderTestQuestions();
+        }
+
+        // =========================================================================
+        // 8. TABELA CZASOWNIKÓW NIEREGULARNYCH (ŚĄCIĄGA V3)
+        // =========================================================================
+        function renderVerbsTable() {
+            const q = (document.getElementById('verb-search')?.value || '').toLowerCase();
+            const tbody = document.getElementById('verbs-table-body');
+            tbody.innerHTML = '';
+
+            IRREGULAR_VERBS
+                .filter(v => v.v1.includes(q) || v.v2.includes(q) || v.v3.includes(q) || v.pl.includes(q))
+                .forEach(v => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'hover:bg-slate-50 dark:hover:bg-slate-800/40';
+                    tr.innerHTML = `
+                        <td class="p-3.5 font-medium">${v.v1}</td>
+                        <td class="p-3.5 text-slate-600 dark:text-slate-400">${v.v2}</td>
+                        <td class="p-3.5 font-extrabold text-indigo-600 dark:text-indigo-400">${v.v3}</td>
+                        <td class="p-3.5 text-slate-700 dark:text-slate-300">${v.pl}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+        }
+
+        // =========================================================================
+        // INICJALIZACJA APLIKACJI PO ZAŁADOWANIU STRONY
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updateGlobalProgressUI();
+            renderFlashcard();
+            renderVerbsTable();
+        });
+    </script>
+</body>
+</html>
